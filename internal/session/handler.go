@@ -26,19 +26,23 @@ func MakeHandler(webrtc rtc.Service) http.Handler {
 		peer, err := webrtc.CreatePeerConnection()
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
+			return
 		}
 
 		answer, err := peer.ProcessOffer(req.Offer)
-
 		if err != nil {
+			_ = peer.Close()
 			w.WriteHeader(http.StatusInternalServerError)
+			return
 		}
 
 		payload, err := json.Marshal(newSessionResponse{
 			Answer: answer,
 		})
 		if err != nil {
+			_ = peer.Close()
 			w.WriteHeader(http.StatusInternalServerError)
+			return
 		}
 
 		w.Write(payload)
